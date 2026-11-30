@@ -1,0 +1,22 @@
+{
+  "cleaned_at_utc": "2026-11-30T16:56:24.907133+00:00",
+  "input_rows": 4252,
+  "output_rows": 4249,
+  "first_trade_date": "2010-01-04",
+  "last_trade_date": "2026-11-27",
+  "dropped_incomplete_intraday_dates": [
+    "2026-11-30"
+  ],
+  "dropped_exchange_holiday_phantom_dates": [
+    "2010-12-31",
+    "2012-12-31"
+  ],
+  "missing_or_corrupted_volume_count": 0,
+  "missing_or_invalid_price_count": 0,
+  "valid_zero_volume_halt_count": 0,
+  "dividend_events_count": 29,
+  "split_events_count": 0,
+  "coverage_mode": "partial_market_coverage_helsinki_only",
+  "processed_daily_parquet": "/home/antigravity/mhd_tr/data/processed/nokia_he_daily_clean.parquet",
+  "processed_shares_parquet": "/home/antigravity/mhd_tr/data/processed/nokia_share_events_clean.parquet"
+}

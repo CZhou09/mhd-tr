@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MHD-TR Phase 3 — 异质投资者持仓解剖与行为消融盲测 / Heterogeneous Holdings & Ablation (NOKIA.HE)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 sm:p-5">
+  <div class="max-w-7xl mx-auto space-y-3.5">
+    <!-- Top Header & Language Toggle -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 id="mainTitle" class="text-base sm:text-lg font-semibold tracking-tight">
+            MHD-TR 第三阶段：K=3 异质投资者持仓解剖与行为卖出消融盲测
+          </h1>
+          <span class="px-2 py-0.5 text-xs font-mono rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">NOKIA.HE · 3D (c, a, k)</span>
+          <span id="regimeBadge" class="px-2 py-0.5 text-xs font-medium rounded border border-[var(--border)]">结构平衡</span>
+        </div>
+        <p id="subBanner" class="text-xs text-[var(--muted-foreground)] mt-1">
+          锚定 Nokia 20-F 与芬兰 Euroclear 实证先验（机构底仓 λ=0.18 · 处置效应散户 λ=1.00 · 趋势快钱 λ=6.50）· 零未来函数参数寻优
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+        <div class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+          <span id="lblOrigin">当前截面:</span>
+          <span id="headerDate" class="text-[var(--foreground)] font-semibold">2026-11-27</span>
+        </div>
+        <div class="inline-flex rounded border border-[var(--border)] p-0.5 text-xs bg-[var(--background)]">
+          <button id="langZh" type="button" class="px-2.5 py-1 rounded font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] transition">中文</button>
+          <button id="langEn" type="button" class="px-2.5 py-1 rounded font-medium text-[var(--muted-foreground)] transition">EN</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrubber & Historical Regime Presets -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <label id="scrubberLabel" for="dateSlider" class="font-medium text-[var(--foreground)]">
+          样本外时间轴（点击左侧时序图或拖动滑块，动态透视三类资金成本分离）：
+        </label>
+        <div class="flex flex-wrap gap-1.5 overflow-x-auto">
+          <button id="preset0" data-preset="2020-03-16" class="preset-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs transition">2020-03 疫情恐慌</button>
+          <button id="preset1" data-preset="2021-01-27" class="preset-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs transition">2021-01 轧空脉冲(€4.40)</button>
+          <button id="preset2" data-preset="2024-06-27" class="preset-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs transition">2024-06 筹码收敛(€3.51)</button>
+          <button id="preset3" data-preset="2026-04-23" class="preset-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs transition">2026-04 突破升温(€9.05)</button>
+          <button id="preset4" data-preset="2026-06-03" class="preset-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs transition">2026-06 见顶过热(€14.69)</button>
+          <button id="preset5" data-preset="2026-11-27" class="preset-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs transition">2026-11 最新截面(€6.93)</button>
+        </div>
+      </div>
+      <input id="dateSlider" type="range" min="0" max="160" value="160" class="w-full accent-[var(--primary)] cursor-pointer" />
+    </div>
+
+    <!-- 5 KPI Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
+        <div class="text-xs text-[var(--muted-foreground)] flex justify-between">
+          <span id="c1Title">现价与活跃盘均成本</span>
+          <span id="c1Tag" class="font-mono">成本分离</span>
+        </div>
+        <div class="mt-1 flex items-baseline justify-between gap-1">
+          <span id="kpiClose" class="text-base sm:text-lg font-semibold font-mono tabular-nums">€6.928</span>
+          <span id="kpiActCost" class="text-xs font-mono tabular-nums text-[var(--foreground)] font-medium">活跃 €6.47</span>
+        </div>
+        <div id="kpiInstVsUni" class="text-xs text-[var(--muted-foreground)] mt-1 font-mono tabular-nums">机构 €4.95 · 阶段1均匀 €5.13</div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
+        <div class="text-xs text-[var(--muted-foreground)] flex justify-between">
+          <span id="c2Title">三类资金持仓占比</span>
+          <span id="c2Tag" class="font-mono">已知筹码</span>
+        </div>
+        <div class="mt-1 flex items-baseline justify-between gap-1">
+          <span id="kpiShareAct" class="text-base sm:text-lg font-semibold font-mono tabular-nums">50.5%</span>
+          <span id="kpiShareInst" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">机构底仓 49.5%</span>
+        </div>
+        <div id="kpiShareSplit" class="text-xs text-[var(--muted-foreground)] mt-1 font-mono tabular-nums">散户 36.5% · 快钱 14.0%</div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
+        <div class="text-xs text-[var(--muted-foreground)] flex justify-between">
+          <span id="c3Title">活跃盘获利与行为压力</span>
+          <span id="c3Tag" class="font-mono">微结构</span>
+        </div>
+        <div class="mt-1 flex items-baseline justify-between gap-1">
+          <span id="kpiProfAct" class="text-base sm:text-lg font-semibold font-mono tabular-nums">59.9%</span>
+          <span id="kpiProfUni" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">均匀全盘: 81.3%</span>
+        </div>
+        <div id="kpiMicroWall" class="text-xs text-[var(--muted-foreground)] mt-1 font-mono tabular-nums">保本墙 5.2% · 快钱获利 2.1%</div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
+        <div class="text-xs text-[var(--muted-foreground)] flex justify-between">
+          <span id="c4Title">20日回撤≥10%概率</span>
+          <span id="c4Tag" class="font-mono">3D vs 2D</span>
+        </div>
+        <div class="mt-1 flex items-baseline justify-between gap-1">
+          <span id="kpiP3d" class="text-base sm:text-lg font-semibold font-mono tabular-nums">21.5%</span>
+          <span id="kpiP2d" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">2D均匀: 23.4%</span>
+        </div>
+        <div id="kpiSensBand" class="text-xs text-[var(--muted-foreground)] mt-1 font-mono tabular-nums">先验带: [20.5%, 22.4%]</div>
+      </div>
+
+      <div class="col-span-2 sm:col-span-1 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
+        <div class="text-xs text-[var(--muted-foreground)] flex justify-between">
+          <span id="c5Title">MHD-3D 20日概率锥</span>
+          <span id="c5Tag" class="font-mono">80%扇区</span>
+        </div>
+        <div class="mt-1 flex items-baseline justify-between gap-1">
+          <span id="kpiConeMid" class="text-base sm:text-lg font-semibold font-mono tabular-nums">€7.05</span>
+          <span id="kpiConeSpan" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">€6.02–€8.25</span>
+        </div>
+        <div id="kpiRealOutcome" class="text-xs text-[var(--muted-foreground)] mt-1 font-mono tabular-nums">后验复盘: 待揭晓</div>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Interactive Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+      <!-- Left Column (7 cols): Structural Cost Separation Time Series + 3D vs 2D Risk -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="leftTitle" class="text-sm font-semibold">结构性成本锚分离与 20 日概率锥（2018–2026 样本外）</h2>
+            <p id="leftHint" class="text-xs text-[var(--muted-foreground)]">机构底仓长期锚定 €4.5–€5.0，而活跃盘（散户+快钱）随 €14.69 行情显著上移</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 text-xs text-[var(--muted-foreground)]">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-blue-500 inline-block"></span><span id="lgInst">机构底仓均本</span></span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-red-500 inline-block"></span><span id="lgAct">活跃盘均本</span></span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-amber-500 inline-block"></span><span id="lgFast">快钱均本</span></span>
+          </div>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <canvas id="tsPriceCanvas" class="w-full h-[230px] block cursor-crosshair"></canvas>
+        </div>
+
+        <div class="pt-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+          <span id="riskChartTitle" class="text-xs font-semibold">样本外 20 日尾部回撤概率：MHD-3D 异质 vs MHD-2D 均匀 vs 基线 1</span>
+          <div class="inline-flex rounded border border-[var(--border)] p-0.5 text-xs bg-[var(--background)]">
+            <button id="subModeProb" type="button" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">回撤概率对比</button>
+            <button id="subModeMicro" type="button" class="px-2 py-0.5 rounded text-[var(--muted-foreground)]">快钱拥挤 vs 散户保本墙</button>
+          </div>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <canvas id="tsRiskCanvas" class="w-full h-[165px] block cursor-crosshair"></canvas>
+        </div>
+      </div>
+
+      <!-- Right Column (5 cols): 3-Tab Behavioral Anatomy & Ablation Falsification -->
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 flex flex-col justify-between space-y-3 min-w-0">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2 overflow-x-auto whitespace-nowrap">
+            <div class="inline-flex gap-1 text-xs">
+              <button id="tabBtnCost" type="button" class="px-2.5 py-1 rounded font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">分层成本解剖</button>
+              <button id="tabBtnHazard" type="button" class="px-2.5 py-1 rounded font-medium text-[var(--muted-foreground)]">行为卖出函数</button>
+              <button id="tabBtnAblation" type="button" class="px-2.5 py-1 rounded font-medium text-[var(--muted-foreground)]">五级消融成绩单</button>
+            </div>
+          </div>
+
+          <!-- Tab 1: Stacked Cost Distribution with All-Float vs Active-Float Filter -->
+          <div id="tabPaneCost" class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="costSubTitle" class="text-[var(--muted-foreground)]">截面筹码成本分布（悬停查看各价位三类资金构成）：</span>
+              <div class="inline-flex rounded border border-[var(--border)] p-0.5 text-xs bg-[var(--background)]">
+                <button id="fltAll" type="button" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">全流通盘</button>
+                <button id="fltActive" type="button" class="px-2 py-0.5 rounded text-[var(--muted-foreground)]">仅活跃盘(剔除机构锁仓)</button>
+              </div>
+            </div>
+            <canvas id="costStackCanvas" class="w-full h-[255px] block cursor-crosshair"></canvas>
+            <div id="costHoverReadout" class="text-xs font-mono tabular-nums p-2 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">
+              将鼠标悬停在柱状图上，查看特定成本区间的机构底仓 / 散户 / 快钱持仓占比。
+            </div>
+          </div>
+
+          <!-- Tab 2: Literature Behavioral Selling Hazard Curves -->
+          <div id="tabPaneHazard" class="hidden space-y-2.5">
+            <p id="hazardDesc" class="text-xs text-[var(--muted-foreground)]">
+              严格固定芬兰散户与行为金融文献先验（Grinblatt &amp; Keloharju 2001; Odean 1998）：散户亏损惜售、回本附近急剧抛售；快钱跌破成本迅速止损；机构底仓换手极低。
+            </p>
+            <canvas id="hazardCanvas" class="w-full h-[255px] block"></canvas>
+            <div id="hazardLegendNote" class="text-xs p-2 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">
+              日内实际卖出比例由全局单调凹函数方程精确配平，确保已知筹码与未知初始底仓之和严格等于当日流通股本。
+            </div>
+          </div>
+
+          <!-- Tab 3: 5-Model Purged Walk-Forward Ablation Table -->
+          <div id="tabPaneAblation" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span id="abTableTitle" class="font-medium">严格 20 日隔离带（Purged）五级模型正面对决：</span>
+              <div class="inline-flex rounded border border-[var(--border)] p-0.5 text-xs bg-[var(--background)]">
+                <button id="regBull" type="button" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">活跃获利区(≥50%)</button>
+                <button id="regAll" type="button" class="px-2 py-0.5 rounded text-[var(--muted-foreground)]">全样本(2219日)</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto border border-[var(--border)] rounded">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="bg-[var(--background)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                  <tr>
+                    <th id="thModel" class="py-1.5 px-2 font-medium">模型层级</th>
+                    <th class="py-1.5 px-2 font-mono text-right">PR-AUC↑</th>
+                    <th class="py-1.5 px-2 font-mono text-right">ROC-AUC↑</th>
+                    <th class="py-1.5 px-2 font-mono text-right">Brier↓</th>
+                    <th id="thLift" class="py-1.5 px-2 font-mono text-right">Top20%增益</th>
+                  </tr>
+                </thead>
+                <tbody id="ablationTbody" class="divide-y divide-[var(--border)] font-mono tabular-nums"></tbody>
+              </table>
+            </div>
+            <div id="ablationInsight" class="text-xs p-2.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Diagnostic Takeaway Box -->
+        <div id="diagSummaryBox" class="text-xs p-2.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] leading-relaxed"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+const PAYLOAD = 
+{"bins":[1.5,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,10.5,11.0,11.5,12.0,12.5,13.0,13.5,14.0,14.5,15.0],"ablation":{"all_oos":{"baseline_1_vol_illiq":{"n_obs":2219.0,"base_rate":0.1767,"roc_auc":0.5041,"pr_auc":0.1949,"brier_score":0.1465,"log_loss":0.4694,"ece_10bin":0.0476,"top20_event_rate":0.2432,"top20_lift":1.3769},"mhd_2d_uniform":{"n_obs":2219.0,"base_rate":0.1767,"roc_auc":0.5036,"pr_auc":0.2127,"brier_score":0.1458,"log_loss":0.4678,"ece_10bin":0.062,"top20_event_rate":0.2523,"top20_lift":1.4279},"mhd_3d_age_only":{"n_obs":2219.0,"base_rate":0.1767,"roc_auc":0.4727,"pr_auc":0.1874,"brier_score":0.1486,"log_loss":0.4748,"ece_10bin":0.0794,"top20_event_rate":0.2545,"top20_lift":1.4407},"mhd_3d_disposition_only":{"n_obs":2219.0,"base_rate":0.1767,"roc_auc":0.481,"pr_auc":0.1947,"brier_score":0.1469,"log_loss":0.4714,"ece_10bin":0.0637,"top20_event_rate":0.2252,"top20_lift":1.2749},"mhd_3d_full":{"n_obs":2219.0,"base_rate":0.1767,"roc_auc":0.4726,"pr_auc":0.188,"brier_score":0.1486,"log_loss":0.4749,"ece_10bin":0.0751,"top20_event_rate":0.2523,"top20_lift":1.4279}},"active_profitable_oos_gt50pct":{"baseline_1_vol_illiq":{"n_obs":706.0,"base_rate":0.2351,"roc_auc":0.6575,"pr_auc":0.3775,"brier_score":0.1749,"log_loss":0.5307,"ece_10bin":0.09,"top20_event_rate":0.5211,"top20_lift":2.2164},"mhd_2d_uniform":{"n_obs":706.0,"base_rate":0.2351,"roc_auc":0.6358,"pr_auc":0.448,"brier_score":0.1694,"log_loss":0.5181,"ece_10bin":0.0731,"top20_event_rate":0.4296,"top20_lift":1.827},"mhd_3d_age_only":{"n_obs":706.0,"base_rate":0.2351,"roc_auc":0.6185,"pr_auc":0.3219,"brier_score":0.1731,"log_loss":0.5269,"ece_10bin":0.0733,"top20_event_rate":0.4085,"top20_lift":1.7371},"mhd_3d_disposition_only":{"n_obs":706.0,"base_rate":0.2351,"roc_auc":0.6091,"pr_auc":0.3267,"brier_score":0.1731,"log_loss":0.5278,"ece_10bin":0.0796,"top20_event_rate":0.4225,"top20_lift":1.797},"mhd_3d_full":{"n_obs":706.0,"base_rate":0.2351,"roc_auc":0.6234,"pr_auc":0.3399,"brier_score":0.1728,"log_loss":0.5262,"ece_10bin":0.065,"top20_event_rate":0.3732,"top20_lift":1.5874}}},"cols":{"d":["2018-01-02","2018-02-09","2018-03-21","2018-05-03","2018-06-13","2018-07-24","2018-08-31","2018-10-10","2018-11-19","2019-01-04","2019-02-13","2019-03-25","2019-05-07","2019-06-17","2019-07-26","2019-09-04","2019-10-14","2019-11-21","2020-01-09","2020-02-18","2020-03-16","2020-04-20","2020-06-01","2020-07-10","2020-08-19","2020-09-28","2020-11-05","2020-12-15","2021-01-27","2021-02-18","2021-03-30","2021-05-11","2021-06-21","2021-07-30","2021-09-08","2021-10-18","2021-11-25","2022-01-04","2022-01-28","2022-03-09","2022-04-20","2022-05-31","2022-07-11","2022-08-18","2022-09-27","2022-11-04","2022-12-15","2023-01-26","2023-03-07","2023-04-18","2023-05-30","2023-07-10","2023-08-17","2023-09-26","2023-11-03","2023-12-14","2024-01-26","2024-03-06","2024-04-17","2024-05-29","2024-06-27","2024-07-29","2024-09-05","2024-10-15","2024-11-22","2025-01-10","2025-02-19","2025-03-31","2025-05-13","2025-06-24","2025-08-01","2025-09-10","2025-10-20","2025-11-27","2026-01-14","2026-02-23","2026-04-02","2026-04-23","2026-04-24","2026-06-03","2026-06-26","2026-08-05","2026-09-14","2026-10-22","2026-11-27"],"px":[3.909,4.381,4.663,4.857,5.146,5.072,4.798,4.5,5.044,5.102,5.57,5.156,4.465,4.4,5.068,4.445,4.56,3.07,3.625,3.89,2.203,3.224,3.727,3.646,4.241,3.312,3.007,3.332,4.4,3.418,3.414,4.061,4.333,5.171,5.05,5.165,5.216,5.542,5.083,4.466,4.942,4.681,4.601,5.039,4.41,4.397,4.537,4.38,4.524,4.345,3.812,3.821,3.496,3.543,3.211,3.088,3.524,3.332,3.158,3.47,3.505,3.541,3.93,4.031,4.011,4.411,4.72,4.84,4.633,4.508,3.47,3.902,4.871,5.254,5.638,6.416,7.35,9.05,8.946,14.685,11.39,8.452,8.59,7.432,6.928],"mc1":[5.071,4.959,4.936,4.91,4.928,4.936,4.919,4.903,4.901,4.91,4.956,4.991,4.985,4.938,4.909,4.894,4.873,4.671,4.531,4.446,4.288,4.101,4.033,4.016,4.014,3.983,3.895,3.838,3.805,3.821,3.765,3.767,3.813,3.889,3.948,4.006,4.071,4.143,4.189,4.239,4.276,4.302,4.313,4.341,4.382,4.389,4.402,4.403,4.404,4.404,4.364,4.324,4.278,4.249,4.173,4.085,4.014,3.979,3.931,3.899,3.882,3.864,3.856,3.859,3.884,3.901,3.939,3.997,4.026,4.052,4.05,4.033,4.048,4.21,4.269,4.351,4.539,4.729,4.748,5.312,5.573,5.868,6.075,6.364,6.424],"mci":[5.04,5.022,5.018,5.012,5.015,5.016,5.013,5.01,5.009,5.01,5.017,5.023,5.023,5.015,5.009,5.006,5.002,4.968,4.938,4.917,4.885,4.842,4.819,4.805,4.796,4.78,4.753,4.731,4.707,4.692,4.664,4.653,4.649,4.653,4.658,4.662,4.667,4.674,4.678,4.681,4.684,4.685,4.685,4.687,4.69,4.688,4.688,4.687,4.685,4.683,4.674,4.664,4.654,4.647,4.631,4.613,4.596,4.586,4.572,4.561,4.554,4.547,4.54,4.535,4.533,4.531,4.531,4.535,4.535,4.536,4.533,4.527,4.523,4.542,4.55,4.561,4.588,4.615,4.618,4.708,4.755,4.812,4.857,4.92,4.946],"mca":[5.279,5.215,5.26,5.28,5.342,5.361,5.331,5.31,5.326,5.343,5.417,5.454,5.403,5.305,5.266,5.254,5.232,4.959,4.842,4.847,4.699,4.571,4.588,4.654,4.697,4.658,4.549,4.512,4.55,4.568,4.478,4.508,4.589,4.697,4.769,4.808,4.861,4.924,4.95,4.934,4.936,4.928,4.906,4.926,4.925,4.894,4.893,4.872,4.857,4.844,4.765,4.705,4.65,4.623,4.541,4.459,4.417,4.406,4.383,4.384,4.384,4.379,4.395,4.418,4.47,4.495,4.549,4.621,4.625,4.642,4.603,4.548,4.559,4.782,4.83,4.916,5.147,5.399,5.423,6.181,6.46,6.459,6.493,6.612,6.467],"mcr":[5.593,5.54,5.535,5.526,5.54,5.543,5.528,5.516,5.517,5.52,5.543,5.559,5.546,5.507,5.484,5.471,5.455,5.338,5.257,5.216,5.128,5.022,4.987,4.983,4.984,4.957,4.897,4.856,4.839,4.834,4.788,4.788,4.807,4.838,4.862,4.882,4.907,4.934,4.95,4.963,4.973,4.979,4.977,4.987,4.997,4.992,4.994,4.988,4.983,4.977,4.946,4.92,4.888,4.868,4.821,4.77,4.731,4.712,4.685,4.674,4.666,4.657,4.654,4.656,4.666,4.671,4.686,4.707,4.714,4.722,4.714,4.698,4.7,4.759,4.783,4.815,4.888,4.964,4.972,5.232,5.364,5.52,5.633,5.785,5.84],"mcf":[4.292,4.206,4.436,4.568,4.794,4.866,4.779,4.732,4.811,4.882,5.108,5.202,5.047,4.758,4.661,4.639,4.596,3.747,3.448,3.628,3.182,2.88,3.118,3.5,3.727,3.626,3.293,3.258,3.598,3.708,3.454,3.629,3.938,4.298,4.513,4.604,4.739,4.898,4.949,4.861,4.842,4.795,4.715,4.763,4.735,4.629,4.618,4.548,4.499,4.46,4.207,4.02,3.847,3.777,3.512,3.261,3.204,3.227,3.226,3.327,3.375,3.408,3.516,3.636,3.849,3.948,4.142,4.377,4.369,4.414,4.276,4.093,4.137,4.845,4.965,5.194,5.82,6.5,6.563,8.51,9.143,8.809,8.656,8.663,8.097],"wi":[48.2,48.1,48.1,48.0,48.0,48.0,48.1,48.1,48.1,48.1,48.1,48.1,48.3,48.4,48.5,48.5,48.5,48.7,48.7,48.5,48.6,48.6,48.5,48.5,48.4,48.5,48.5,48.5,48.3,48.3,48.3,48.3,48.3,48.3,48.4,48.4,48.4,48.4,48.4,48.6,48.6,48.7,48.8,48.8,48.8,48.9,49.0,49.0,49.0,49.1,49.2,49.2,49.3,49.3,49.4,49.4,49.3,49.2,49.1,49.0,48.9,48.9,48.8,48.8,48.7,48.7,48.7,48.7,48.8,48.8,48.9,48.9,48.9,49.0,49.0,49.1,49.0,49.0,49.0,49.0,49.1,49.2,49.3,49.3,49.5],"wr":[39.3,39.2,38.9,38.6,38.2,38.0,38.2,38.3,37.9,37.6,36.9,36.6,37.0,37.7,37.9,38.0,38.1,39.1,39.6,39.5,40.1,40.6,40.5,40.1,39.8,40.0,40.3,40.4,39.7,39.5,39.6,39.2,38.7,38.2,37.9,37.8,37.4,37.0,36.9,37.0,37.0,37.1,37.4,37.2,37.1,37.4,37.4,37.6,37.7,37.8,38.4,38.7,39.1,39.3,39.8,40.2,40.3,40.3,40.3,40.0,39.9,39.8,39.5,39.3,39.0,38.8,38.4,38.0,38.0,37.9,38.1,38.4,38.3,37.7,37.6,37.3,36.8,36.5,36.5,36.2,36.2,36.3,36.3,36.1,36.5],"wf":[12.5,12.6,13.0,13.4,13.8,13.9,13.7,13.6,14.1,14.4,15.0,15.3,14.8,13.9,13.6,13.5,13.4,12.2,11.8,12.0,11.3,10.8,11.0,11.4,11.8,11.6,11.2,11.1,12.1,12.2,12.0,12.5,13.0,13.5,13.7,13.8,14.2,14.6,14.7,14.5,14.4,14.1,13.8,14.0,14.1,13.7,13.7,13.4,13.3,13.1,12.4,12.1,11.6,11.4,10.9,10.4,10.4,10.4,10.5,11.0,11.2,11.4,11.7,11.9,12.3,12.5,12.9,13.3,13.2,13.3,13.0,12.6,12.8,13.3,13.4,13.6,14.1,14.5,14.5,14.8,14.8,14.5,14.4,14.6,14.0],"pa":[6.7,32.5,34.2,42.8,53.0,47.9,32.5,13.0,50.0,53.9,69.7,38.0,7.9,10.9,51.4,14.0,26.7,2.2,27.1,27.9,1.6,25.9,37.7,24.0,43.1,11.9,12.2,23.8,53.1,17.5,25.2,48.6,49.8,73.5,62.4,71.8,75.1,81.3,57.6,28.2,51.2,35.4,35.6,62.6,20.4,21.8,31.6,21.9,39.7,21.4,16.0,19.7,7.3,10.3,9.2,11.5,31.3,25.1,9.6,29.6,30.0,31.6,45.8,49.3,40.7,55.8,66.0,66.4,56.4,46.8,9.1,29.4,71.8,73.5,82.5,92.5,97.7,98.6,97.4,99.9,86.8,77.4,75.0,61.0,59.9],"p1":[3.5,31.2,41.2,52.2,68.7,64.1,44.8,24.8,67.1,72.2,89.2,63.9,14.8,13.7,64.1,17.2,29.7,0.6,19.7,27.7,0.7,22.5,45.6,38.3,60.2,23.5,13.5,30.9,77.2,34.3,37.6,73.5,79.8,95.7,89.8,93.9,95.8,98.3,82.9,55.5,72.8,58.3,55.7,81.0,40.2,38.8,46.4,36.0,49.6,32.8,21.7,23.9,12.3,14.6,7.1,7.9,31.5,24.7,11.8,37.3,39.8,43.0,63.8,67.9,63.7,77.4,88.2,89.4,80.3,72.2,22.2,45.5,92.2,91.9,94.0,99.0,99.5,99.5,98.9,99.9,92.1,81.2,77.8,64.6,59.8],
+"fc":[2.52,17.73,15.94,20.44,22.31,19.97,13.65,2.02,21.5,23.04,26.87,10.12,0.36,3.64,22.57,5.64,13.73,0.99,19.0,17.46,1.25,17.26,20.83,10.54,20.71,3.92,7.69,13.19,23.09,6.16,12.96,21.41,19.51,24.96,18.74,24.43,26.56,27.02,16.54,4.71,15.78,7.96,9.76,21.98,1.88,3.71,9.48,4.77,16.43,5.39,5.77,8.73,1.41,3.42,6.11,8.43,18.51,15.82,5.51,16.09,15.64,16.15,20.49,22.24,15.54,22.99,23.51,22.02,18.58,14.39,0.82,10.56,24.28,17.41,21.11,25.84,27.05,27.48,26.55,28.87,18.77,13.15,12.11,3.71,5.29],"rw":[8.97,7.42,14.7,16.71,14.85,16.49,20.05,17.96,16.79,15.49,9.89,18.52,14.8,14.58,20.05,17.91,19.65,3.22,2.52,4.55,0.59,4.61,4.09,7.98,11.77,6.72,5.43,9.06,12.01,8.61,9.92,8.66,11.69,10.31,13.54,10.95,9.83,6.15,15.27,14.3,19.44,21.26,20.52,16.9,17.19,18.19,22.53,19.96,22.04,21.26,6.06,7.37,9.31,10.46,7.5,6.28,9.8,8.65,11.49,10.32,10.61,10.56,7.05,9.47,10.53,15.9,16.23,15.91,18.49,19.53,9.31,9.29,14.88,7.43,5.29,4.58,1.04,0.36,0.56,0.02,1.95,2.12,3.77,2.48,4.1],"p3d":[24.81,39.21,19.57,24.39,15.88,16.58,16.82,19.89,16.34,15.89,16.44,16.18,18.95,18.7,12.39,18.38,16.4,25.99,18.55,22.14,38.78,42.92,17.5,20.81,16.62,23.91,28.76,19.34,25.32,38.25,21.94,17.91,16.89,16.94,15.19,14.92,15.71,14.9,18.0,22.92,16.31,19.29,16.68,15.4,19.93,18.29,17.11,17.07,14.9,15.08,17.0,15.97,16.47,16.94,21.73,23.11,24.01,20.96,20.09,19.48,19.07,18.95,16.95,14.58,20.11,14.67,15.5,15.44,15.72,14.76,19.33,16.11,15.96,21.52,19.34,28.18,32.86,29.34,29.82,30.95,33.85,33.69,23.48,24.36,23.42],"p3lo":[24.56,38.59,19.4,23.98,15.8,16.52,16.73,19.86,16.27,15.86,16.16,16.13,18.9,18.62,12.39,18.36,16.22,25.31,18.21,21.8,38.17,42.73,17.3,20.64,16.58,23.66,28.7,19.23,25.3,37.64,21.9,17.71,16.87,16.82,14.97,14.74,15.54,14.76,17.92,22.92,16.31,19.22,16.6,15.27,19.93,18.25,17.01,16.91,14.73,14.91,16.85,15.84,16.26,16.74,21.67,22.98,23.84,20.89,19.97,19.32,19.03,18.91,16.83,14.55,19.93,14.67,15.24,15.12,15.72,14.64,19.12,16.04,15.37,21.36,18.96,26.82,31.76,28.87,29.28,30.66,33.0,33.35,23.39,23.94,23.11],"p3hi":[24.97,39.52,19.67,24.69,15.89,16.64,16.9,19.91,16.4,15.96,16.64,16.27,18.97,18.76,12.41,18.39,16.61,26.49,18.69,22.26,39.35,43.12,17.65,20.92,16.66,24.1,28.81,19.37,25.62,38.75,21.94,18.12,16.96,16.94,15.19,14.92,15.71,15.02,18.13,23.05,16.55,19.57,16.89,15.61,20.01,18.41,17.34,17.31,15.12,15.33,17.04,16.02,16.63,17.09,21.76,23.17,24.04,20.99,20.11,19.6,19.09,18.95,17.04,14.58,20.35,14.92,15.66,15.46,16.12,15.13,19.51,16.13,16.08,21.52,19.71,29.55,34.11,30.03,30.58,31.45,35.03,34.26,23.65,24.97,23.93],"p2d":[25.93,30.42,19.64,20.3,15.37,15.73,15.98,19.84,16.06,14.86,15.16,15.75,19.15,18.22,12.57,18.92,16.52,27.41,17.56,21.08,38.4,37.04,17.6,20.97,15.32,22.06,26.22,19.07,24.42,40.8,20.86,17.72,16.55,16.23,15.05,13.9,14.59,13.63,17.5,21.76,16.68,19.67,17.01,15.02,20.22,18.82,17.6,17.71,15.01,15.81,16.67,16.13,17.41,17.87,21.98,23.04,22.7,20.64,20.47,18.68,17.97,17.71,15.39,13.29,17.88,13.85,14.51,14.59,14.83,15.03,17.3,13.92,13.69,20.86,18.97,24.05,29.92,31.02,32.11,33.77,37.45,34.13,24.9,24.52,23.38],"pb1":[20.97,25.55,17.71,19.28,13.91,17.32,16.62,20.44,18.01,17.95,17.58,18.54,19.68,18.25,13.18,18.6,17.6,21.57,15.32,19.75,36.92,29.66,18.12,20.71,17.16,23.24,25.86,18.81,23.16,36.54,21.05,18.31,16.68,17.97,15.67,14.29,15.65,14.69,18.95,25.88,15.81,19.69,16.6,15.12,22.22,19.74,17.62,18.0,14.39,15.64,15.36,14.3,15.29,15.94,21.2,21.41,20.82,19.95,19.2,19.33,18.72,19.21,17.63,15.08,20.03,15.79,17.07,16.31,17.17,16.58,20.58,16.29,15.5,20.94,18.23,19.84,21.31,22.68,23.17,23.51,26.66,29.9,22.55,25.84,26.13],"q10":[3.305,3.633,4.04,4.222,4.557,4.508,4.229,3.964,4.518,4.587,5.029,4.631,3.967,3.877,4.545,3.914,4.048,2.633,3.128,3.379,1.828,2.597,3.262,3.166,3.746,2.853,2.542,2.864,3.853,2.93,2.944,3.558,3.81,4.584,4.487,4.609,4.654,4.947,4.538,3.936,4.414,4.159,4.096,4.517,3.903,3.897,4.036,3.891,4.034,3.882,3.381,3.38,3.077,3.121,2.809,2.7,3.089,2.942,2.797,3.074,3.115,3.146,3.502,3.631,3.574,3.962,4.214,4.346,4.142,4.057,3.095,3.5,4.36,4.644,5.014,5.679,6.484,7.969,7.87,12.863,9.937,7.305,7.561,6.433,6.014],"q50":[3.909,4.019,4.605,4.667,5.084,5.084,4.793,4.507,5.04,5.157,5.601,5.192,4.56,4.437,5.021,4.481,4.589,3.088,3.642,3.925,2.259,3.161,3.822,3.749,4.309,3.417,3.101,3.405,4.435,3.478,3.464,4.129,4.337,5.229,5.07,5.2,5.28,5.621,5.129,4.553,4.924,4.744,4.601,5.029,4.407,4.402,4.517,4.4,4.46,4.316,3.917,3.903,3.576,3.614,3.294,3.174,3.563,3.383,3.202,3.514,3.543,3.58,3.972,4.053,4.05,4.386,4.682,4.801,4.615,4.513,3.587,3.962,4.845,5.3,5.66,6.414,7.377,9.324,9.208,15.094,11.75,8.785,8.877,7.717,7.223],"q90":[4.457,4.86,4.963,5.162,5.456,5.648,5.397,5.086,5.502,5.766,6.141,5.573,5.033,5.114,5.416,5.093,5.188,3.692,4.167,4.537,2.815,4.056,4.469,4.325,4.877,3.997,3.632,3.94,4.894,3.953,3.977,4.667,4.768,5.775,5.573,5.734,5.859,6.227,5.684,5.149,5.415,5.449,5.253,5.596,4.922,4.945,5.128,5.007,4.951,4.814,4.443,4.435,4.107,4.15,3.857,3.713,4.096,3.974,3.676,4.051,4.07,4.115,4.461,4.509,4.528,4.855,5.143,5.24,5.083,5.0,4.115,4.469,5.313,5.759,6.178,7.135,8.131,10.263,10.112,16.57,12.842,10.324,10.263,8.566,8.09],"rdd":[-0.87,1.73,-5.7,4.47,-6.37,-11.36,-4.52,-1.31,-5.73,1.37,-4.56,-3.03,-5.22,-1.14,-9.95,-1.02,-29.6,1.61,-2.92,-43.38,5.49,-4.31,-0.52,-1.06,-18.11,-1.39,-2.64,-5.96,-25.32,-5.51,-0.26,-1.22,-0.99,-2.13,-8.41,-6.29,-5.78,-13.45,-6.64,-1.15,-7.98,-5.83,-3.72,-4.73,-2.34,0.77,-4.64,-0.33,-6.19,-14.3,-1.95,-9.67,0.01,-14.62,-0.14,-3.21,-7.3,-3.42,2.22,-2.39,-3.72,-3.67,-4.08,-2.13,-1.31,-3.01,-1.81,-14.17,-1.3,-9.07,1.27,-1.87,-2.83,-0.53,-8.55,-2.87,1.71,-1.15,4.14,-26.56,-27.81,-4.87,1.14,-7.53,null],"rret":[1.82,9.38,4.29,6.63,-2.33,-8.66,-0.44,15.87,1.43,5.84,-3.05,0.08,0.26,4.08,-9.95,-1.02,-29.6,6.73,2.05,-40.27,33.12,5.27,4.35,15.3,-16.85,7.58,9.73,-0.81,-25.32,-1.36,13.37,12.72,13.25,-0.14,-2.97,-4.35,7.9,-4.67,-4.15,11.78,-4.1,-3.09,11.79,-2.58,2.02,10.04,2.84,1.08,-0.77,-13.54,1.01,-6.55,7.15,-13.77,-0.14,4.81,-6.29,-3.42,15.14,1.01,1.83,5.72,0.0,5.12,5.68,6.33,4.43,-9.32,-0.32,-8.9,6.02,12.4,19.27,6.05,8.28,7.57,56.11,44.99,55.32,-26.56,-27.81,0.66,4.89,-4.48,null]},"bm":[7.49,7.15,6.85,7.33,7.89,9.57,8.94,9.31,9.91,10.68,9.67,9.02,9.54,9.28,9.47,9.52,10.9,9.02,8.7,8.34,8.07,7.88,7.74,7.6,7.5,7.38,7.26,7.14,6.94,6.83,10.2,7.83,6.98,6.74,7.0,7.53,9.48,8.35,8.76,9.02,9.67,10.06,9.93,10.25,10.66,10.53,10.46,10.84,11.61,12.07,9.74,9.55,9.41,9.28,9.11,8.93,8.73,8.6,8.42,8.25,8.61,9.5,8.41,7.85,8.05,8.16,8.6,8.47,8.99,9.31,9.5,9.39,9.33,8.98,8.92,8.85,8.75,8.68,8.68,8.57,8.51,8.43,8.35,8.23,8.17],"b64":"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"};
+(() => {
+  const BINS = PAYLOAD.bins;
+  const AB = PAYLOAD.ablation;
+  const C = PAYLOAD.cols;
+  const rawBytes = Uint8Array.from(atob(PAYLOAD.b64), (ch) => ch.charCodeAt(0));
+  const nb = BINS.length; // 28 bins of width 0.50 EUR
+  const S = C.d.map((dt, idx) => {
+    const bm = PAYLOAD.bm[idx];
+    const base = idx * 3 * nb;
+    const bi = [], br = [], bf = [];
+    for (let j = 0; j < nb; j++) {
+      bi.push((rawBytes[base + j] / 255.0) * bm);
+      br.push((rawBytes[base + nb + j] / 255.0) * bm);
+      bf.push((rawBytes[base + 2 * nb + j] / 255.0) * bm);
+    }
+    const obj = { bi, br, bf };
+    Object.keys(C).forEach((k) => { obj[k] = C[k][idx]; });
+    return obj;
+  });
+
+  let curIdx = S.length - 1;
+  let lang = "zh";
+  let subMode = "prob";
+  let activeTab = "cost";
+  let costFilter = "all";
+  let abRegime = "bull";
+  let hoverBinIdx = -1;
+
+  const I18N = {
+    zh: {
+      mainTitle: "MHD-TR 第三阶段：K=3 异质投资者持仓解剖与行为卖出消融盲测",
+      subBanner: "锚定 Nokia 20-F 与芬兰 Euroclear 实证先验（机构底仓 λ=0.18 · 处置效应散户 λ=1.00 · 趋势快钱 λ=6.50）· 零未来函数参数寻优",
+      lblOrigin: "当前截面:",
+      scrubberLabel: "样本外时间轴（点击左侧时序图或拖动滑块，动态透视三类资金成本分离）：",
+      presets: ["2020-03 疫情恐慌", "2021-01 轧空脉冲(€4.40)", "2024-06 筹码收敛(€3.51)", "2026-04 突破升温(€9.05)", "2026-06 见顶过热(€14.69)", "2026-11 最新截面(€6.93)"],
+      c1Title: "现价与活跃盘均成本", c1Tag: "成本分离",
+      c2Title: "三类资金持仓占比", c2Tag: "已知筹码",
+      c3Title: "活跃盘获利与行为压力", c3Tag: "微结构",
+      c4Title: "20日回撤≥10%概率", c4Tag: "3D vs 2D",
+      c5Title: "MHD-3D 20日概率锥", c5Tag: "80%扇区",
+      leftTitle: "结构性成本锚分离与 20 日概率锥（2018–2026 样本外）",
+      leftHint: "机构底仓长期锚定 €4.5–€5.0，而活跃盘（散户+快钱）随 €14.69 行情显著上移",
+      lgInst: "机构底仓均本", lgAct: "活跃盘均本", lgFast: "快钱均本",
+      riskTitleProb: "样本外 20 日尾部回撤概率：MHD-3D 异质 vs MHD-2D 均匀 vs 基线 1",
+      riskTitleMicro: "行为微结构指标：快钱获利拥挤度 vs 散户 +12% 保本解套墙",
+      subModeProb: "回撤概率对比", subModeMicro: "快钱拥挤 vs 散户保本墙",
+      tabCost: "分层成本解剖", tabHazard: "行为卖出函数", tabAblation: "五级消融成绩单",
+      costSubTitle: "截面筹码成本分布（每 €0.50 分档，悬停查看三类资金构成）：",
+      fltAll: "全流通盘", fltActive: "仅活跃盘(剔除机构锁仓)",
+      hoverPrompt: "将鼠标悬停在柱状图上，查看特定成本区间的机构底仓 / 散户 / 快钱持仓占比。",
+      hazardDesc: "严格固定芬兰散户与行为金融文献先验（Grinblatt & Keloharju 2001; Odean 1998）：散户亏损惜售、回本附近急剧抛售；快钱跌破成本迅速止损；机构底仓换手极低。",
+      hazardNote: "日内实际卖出比例 s_t(c,a,k) = 1 - exp(-κ_t h_t) 由全局严格凹单调方程精确配平，确保已知筹码与未知底仓之和恒等于流通总股本。",
+      abTableTitle: "严格 20 日隔离带（Purged）五级模型正面对决：",
+      regBull: "活跃获利区(≥50%)", regAll: "全样本(2219日)",
+      thModel: "模型层级", thLift: "Top20%增益",
+      modelLabels: {
+        baseline_1_vol_illiq: "基线 1 (波动率+换手+非流动性)",
+        mhd_2d_uniform: "MHD-2D 均匀换手 (阶段2)",
+        mhd_3d_age_only: "MHD-3D 仅异质年龄 (消融A)",
+        mhd_3d_disposition_only: "MHD-3D 仅处置效应 (消融B)",
+        mhd_3d_full: "MHD-3D 完整异质行为 (阶段3)"
+      },
+      abInsight: "科学证伪结论：在三维家族内部，MHD-3D 完整模型（获利区 PR-AUC 0.340）优于仅年龄（0.322）和仅处置效应（0.327）；但在仅有总成交量而缺乏投资者分类席位流水时，二维相图 MHD-2D（获利区 PR-AUC 0.448）仍是更低方差的最优简约表征。",
+      badgeOverheat: "快钱过热预警", badgeTrap: "散户套牢承压", badgeCalm: "结构平衡温和"
+    },
+    en: {
+      mainTitle: "MHD-TR Phase 3: K=3 Heterogeneous Holdings & Behavioral Selling Ablation",
+      subBanner: "Anchored to Nokia Form 20-F & Euroclear Finland Priors (Inst λ=0.18 · Retail λ=1.00 · Fast λ=6.50) · Zero Target Optimization",
+      lblOrigin: "Snapshot:",
+      scrubberLabel: "Out-of-Sample Timeline (click chart or drag slider to inspect 3-species cost separation):",
+      presets: ["2020-03 COVID Crash", "2021-01 Squeeze(€4.40)", "2024-06 Low-Vol Base(€3.51)", "2026-04 Breakout(€9.05)", "2026-06 Mania Peak(€14.69)", "2026-11 Latest(€6.93)"],
+      c1Title: "Close & Active Mean Cost", c1Tag: "Separation",
+      c2Title: "3-Archetype Ownership", c2Tag: "Known Float",
+      c3Title: "Active Profit & Micro-Walls", c3Tag: "Microstructure",
+      c4Title: "20d P(DD ≥ 10%) Risk", c4Tag: "3D vs 2D",
+      c5Title: "MHD-3D 20d Price Cone", c5Tag: "80% Band",
+      leftTitle: "Structural Cost Anchor Separation & 20d Price Cone (2018–2026 OOS)",
+      leftHint: "Institutional core stays anchored near €4.5–€5.0 while Active Float (Retail+Fast) migrates upward in rallies",
+      lgInst: "Inst Core Mean", lgAct: "Active Float Mean", lgFast: "Fast Capital Mean",
+      riskTitleProb: "Out-of-Sample 20d Tail Risk: MHD-3D Full vs. MHD-2D Uniform vs. Baseline 1",
+      riskTitleMicro: "Behavioral Microstructure: Fast Profit Crowding vs. Retail +12% Break-Even Wall",
+      subModeProb: "Crash Risk Comparison", subModeMicro: "Fast Crowding vs Retail Wall",
+      tabCost: "Stacked Cost Anatomy", tabHazard: "Behavioral Hazards", tabAblation: "5-Model Ablation",
+      costSubTitle: "Cross-Sectional Cost Profile (€0.50 bins, hover bars to inspect 3-species shares):",
+      fltAll: "All Known Float", fltActive: "Active Float Only (Ex-Inst)",
+      hoverPrompt: "Hover over any cost bar to inspect Institutional / Retail / Fast ownership share in that EUR bracket.",
+      hazardDesc: "Fixed empirical priors (Grinblatt & Keloharju 2001; Odean 1998): Retail exhibits loss aversion + break-even selling spike; Fast capital cuts drawdowns rapidly; Institutional core rarely turns over.",
+      hazardNote: "Daily selling fraction s_t(c,a,k) = 1 - exp(-κ_t h_t) is solved via strictly concave Newton iteration conserving Known + Unknown shares.",
+      abTableTitle: "Strict 20d Purged Walk-Forward 5-Model Comparison:",
+      regBull: "Active Bull (≥50% Profit)", regAll: "All OOS (2219d)",
+      thModel: "Model Tier", thLift: "Top-20% Lift",
+      modelLabels: {
+        baseline_1_vol_illiq: "Baseline 1 (Vol + Turnover + Illiq)",
+        mhd_2d_uniform: "MHD-2D Uniform (Phase 2)",
+        mhd_3d_age_only: "MHD-3D Age-Only (Ablation A)",
+        mhd_3d_disposition_only: "MHD-3D Disposition-Only (Ablation B)",
+        mhd_3d_full: "MHD-3D Full Heterogeneous (Phase 3)"
+      },
+      abInsight: "Falsification Takeaway: Within 3D models, Full Heterogeneous (Active-Bull PR-AUC 0.340) beats Age-Only (0.322) and Disposition-Only (0.327); however, without observed investor-registry order flow, 2D (Cost×Age) Uniform (PR-AUC 0.448) remains the lower-variance parsimonious predictor.",
+      badgeOverheat: "Fast-Money Overheat", badgeTrap: "Break-Even Supply Trap", badgeCalm: "Balanced Regime"
+    }
+  };
+
+  function themeColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const fg = cs.getPropertyValue("--foreground").trim() || "#e5e7eb";
+    const muted = cs.getPropertyValue("--muted-foreground").trim() || "#9ca3af";
+    const isLight = document.documentElement.classList.contains("light");
+    return {
+      fg, muted, isLight,
+      grid: isLight ? "rgba(100,116,139,0.18)" : "rgba(148,163,184,0.16)",
+      pxLine: isLight ? "#0f172a" : "#f8fafc",
+      inst: "#3b82f6", retail: "#10b981", fast: "#f59e0b", act: "#ef4444", p3d: "#8b5cf6"
+    };
+  }
+
+  function setupCanvas(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(260, rect.width);
+    const h = Math.max(140, rect.height);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function updateKPIs() {
+    const r = S[curIdx];
+    const t = I18N[lang];
+    document.getElementById("headerDate").textContent = r.d;
+    document.getElementById("kpiClose").textContent = `€${r.px.toFixed(3)}`;
+    document.getElementById("kpiActCost").textContent = lang === "zh" ? `活跃 €${r.mca.toFixed(2)}` : `Active €${r.mca.toFixed(2)}`;
+    document.getElementById("kpiInstVsUni").textContent = lang === "zh"
+      ? `机构 €${r.mci.toFixed(2)} · 阶段1 €${r.mc1.toFixed(2)}`
+      : `Inst €${r.mci.toFixed(2)} · P1 €${r.mc1.toFixed(2)}`;
+
+    const actShare = (r.wr + r.wf).toFixed(1);
+    document.getElementById("kpiShareAct").textContent = `${actShare}%`;
+    document.getElementById("kpiShareInst").textContent = lang === "zh" ? `机构底仓 ${r.wi.toFixed(1)}%` : `Inst Core ${r.wi.toFixed(1)}%`;
+    document.getElementById("kpiShareSplit").textContent = lang === "zh"
+      ? `散户 ${r.wr.toFixed(1)}% · 快钱 ${r.wf.toFixed(1)}%`
+      : `Retail ${r.wr.toFixed(1)}% · Fast ${r.wf.toFixed(1)}%`;
+
+    document.getElementById("kpiProfAct").textContent = `${r.pa.toFixed(1)}%`;
+    document.getElementById("kpiProfUni").textContent = lang === "zh" ? `均匀全盘: ${r.p1.toFixed(1)}%` : `Uniform: ${r.p1.toFixed(1)}%`;
+    document.getElementById("kpiMicroWall").textContent = lang === "zh"
+      ? `保本墙 ${r.rw.toFixed(1)}% · 快钱获利 ${r.fc.toFixed(1)}%`
+      : `Wall ${r.rw.toFixed(1)}% · FastProf ${r.fc.toFixed(1)}%`;
+
+    document.getElementById("kpiP3d").textContent = `${r.p3d.toFixed(1)}%`;
+    document.getElementById("kpiP2d").textContent = lang === "zh" ? `2D均匀: ${r.p2d.toFixed(1)}%` : `2D Uni: ${r.p2d.toFixed(1)}%`;
+    document.getElementById("kpiSensBand").textContent = lang === "zh"
+      ? `先验带: [${r.p3lo.toFixed(1)}%, ${r.p3hi.toFixed(1)}%]`
+      : `Prior Band: [${r.p3lo.toFixed(1)}%, ${r.p3hi.toFixed(1)}%]`;
+
+    document.getElementById("kpiConeMid").textContent = `€${r.q50.toFixed(2)}`;
+    document.getElementById("kpiConeSpan").textContent = `€${r.q10.toFixed(2)}–€${r.q90.toFixed(2)}`;
+    if (r.rdd === null) {
+      document.getElementById("kpiRealOutcome").textContent = lang === "zh" ? "后验复盘: 最新未完结窗口" : "Realized 20d: Live Open Window";
+    } else {
+      const ddMag = Math.abs(r.rdd).toFixed(1);
+      document.getElementById("kpiRealOutcome").textContent = lang === "zh"
+        ? `后验回撤: ${r.rdd < 0 ? r.rdd.toFixed(1) : "-" + ddMag}% (收益 ${r.rret >= 0 ? "+" : ""}${r.rret.toFixed(1)}%)`
+        : `Realized DD: ${r.rdd < 0 ? r.rdd.toFixed(1) : "-" + ddMag}% (${r.rret >= 0 ? "+" : ""}${r.rret.toFixed(1)}%)`;
+    }
+
+    const badge = document.getElementById("regimeBadge");
+    if (r.p3d >= 28.0 || r.fc >= 22.0) {
+      badge.textContent = t.badgeOverheat;
+      badge.className = "px-2 py-0.5 text-xs font-medium rounded border border-amber-500/50 text-amber-500";
+    } else if (r.rw >= 14.0) {
+      badge.textContent = t.badgeTrap;
+      badge.className = "px-2 py-0.5 text-xs font-medium rounded border border-emerald-500/50 text-emerald-500";
+    } else {
+      badge.textContent = t.badgeCalm;
+      badge.className = "px-2 py-0.5 text-xs font-medium rounded border border-[var(--border)] text-[var(--muted-foreground)]";
+    }
+
+    const diag = document.getElementById("diagSummaryBox");
+    if (lang === "zh") {
+      diag.innerHTML = `<strong class="text-[var(--foreground)]">截面结构诊断（${r.d}）：</strong> ` +
+        `此前讨论的 €3–€5 长期低价筹码中，<strong>机构/主权核心底仓（占已知盘 ${r.wi.toFixed(1)}%）均本锚定在 €${r.mci.toFixed(2)}</strong>；` +
+        `一旦剥离锁仓底仓，真正参与博弈的<strong>活跃交易盘（散户+快钱）均成本为 €${r.mca.toFixed(2)}</strong>（其中快钱均成本 €${r.mcf.toFixed(2)}），活跃获利盘比例为 ${r.pa.toFixed(1)}%。`;
+    } else {
+      diag.innerHTML = `<strong class="text-[var(--foreground)]">Structural Diagnosis (${r.d}):</strong> ` +
+        `Long-held €3–€5 shares belong primarily to the <strong>Institutional/Sovereign Core (${r.wi.toFixed(1)}% of known float, mean €${r.mci.toFixed(2)})</strong>. ` +
+        `Isolating the <strong>Active Float (Retail + Fast) yields a mean cost of €${r.mca.toFixed(2)}</strong> (Fast capital mean €${r.mcf.toFixed(2)}), with ${r.pa.toFixed(1)}% active shares in profit.`;
+    }
+  }
+
+  function drawPriceTimeSeries() {
+    const canvas = document.getElementById("tsPriceCanvas");
+    const { ctx, w, h } = setupCanvas(canvas);
+    const tc = themeColors();
+    const pad = { l: 42, r: 42, t: 12, b: 24 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const yMin = 1.8, yMax = 15.6;
+    const xOf = (i) => pad.l + (i / (S.length - 1)) * pw;
+    const yOf = (v) => pad.t + (1 - (v - yMin) / (yMax - yMin)) * ph;
+
+    ctx.strokeStyle = tc.grid;
+    ctx.lineWidth = 1;
+    ctx.font = "12px monospace";
+    ctx.fillStyle = tc.muted;
+    for (let yv = 3; yv <= 15; yv += 3) {
+      const yy = yOf(yv);
+      ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+      ctx.fillText(`€${yv}`, 6, yy + 4);
+    }
+
+    let lastYr = "";
+    for (let i = 0; i < S.length; i++) {
+      const yr = S[i].d.slice(0, 4);
+      if (yr !== lastYr && (Number(yr) % 2 === 0)) {
+        lastYr = yr;
+        ctx.fillText(yr, xOf(i) - 12, h - 6);
+      }
+    }
+
+    const plotLine = (key, color, width, dash = []) => {
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
+      ctx.beginPath();
+      S.forEach((pt, idx) => {
+        const xx = xOf(idx), yy = yOf(pt[key]);
+        if (idx === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      });
+      ctx.stroke(); ctx.restore();
+    };
+
+    plotLine("mci", tc.inst, 1.7);
+    plotLine("mcf", tc.fast, 1.3, [3, 3]);
+    plotLine("mca", tc.act, 2.0);
+    plotLine("px", tc.pxLine, 1.5);
+
+    const cx = xOf(curIdx);
+    const cur = S[curIdx];
+    const fanW = Math.min(34, w - cx - 6);
+    if (fanW > 8) {
+      const y0 = yOf(cur.px);
+      const y10 = yOf(Math.max(yMin, Math.min(yMax, cur.q10)));
+      const y50 = yOf(Math.max(yMin, Math.min(yMax, cur.q50)));
+      const y90 = yOf(Math.max(yMin, Math.min(yMax, cur.q90)));
+      ctx.fillStyle = "rgba(139,92,246,0.22)";
+      ctx.beginPath();
+      ctx.moveTo(cx, y0); ctx.lineTo(cx + fanW, y90); ctx.lineTo(cx + fanW, y10); ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = tc.p3d; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx + fanW, y50); ctx.stroke();
+    }
+
+    ctx.strokeStyle = tc.p3d; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, h - pad.b); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = tc.pxLine;
+    ctx.beginPath(); ctx.arc(cx, yOf(cur.px), 3.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawRiskTimeSeries() {
+    const canvas = document.getElementById("tsRiskCanvas");
+    const { ctx, w, h } = setupCanvas(canvas);
+    const tc = themeColors();
+    const pad = { l: 42, r: 42, t: 10, b: 20 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const yMax = subMode === "prob" ? 50 : 32;
+    const xOf = (i) => pad.l + (i / (S.length - 1)) * pw;
+    const yOf = (v) => pad.t + (1 - Math.min(yMax, Math.max(0, v)) / yMax) * ph;
+
+    ctx.strokeStyle = tc.grid; ctx.fillStyle = tc.muted; ctx.font = "12px monospace";
+    const stepY = subMode === "prob" ? 15 : 10;
+    for (let yv = 0; yv <= yMax; yv += stepY) {
+      const yy = yOf(yv);
+      ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+      ctx.fillText(`${yv}%`, 6, yy + 4);
+    }
+
+    if (subMode === "prob") {
+      ctx.fillStyle = "rgba(239,68,68,0.12)";
+      for (let i = 0; i < S.length; i++) {
+        if (S[i].rdd !== null && S[i].rdd <= -10.0) {
+          const x0 = xOf(Math.max(0, i - 0.5)), x1 = xOf(Math.min(S.length - 1, i + 0.5));
+          ctx.fillRect(x0, pad.t, Math.max(2, x1 - x0), ph);
+        }
+      }
+      const plotL = (k, col, lw, dash = []) => {
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash);
+        ctx.beginPath();
+        S.forEach((p, idx) => { const xx = xOf(idx), yy = yOf(p[k]); if (idx === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy); });
+        ctx.stroke(); ctx.restore();
+      };
+      plotL("pb1", tc.muted, 1.1);
+      plotL("p2d", "#3b82f6", 1.3, [4, 3]);
+      plotL("p3d", tc.p3d, 1.8);
+    } else {
+      const plotL = (k, col, lw) => {
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw;
+        ctx.beginPath();
+        S.forEach((p, idx) => { const xx = xOf(idx), yy = yOf(p[k]); if (idx === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy); });
+        ctx.stroke(); ctx.restore();
+      };
+      plotL("fc", tc.fast, 1.7);
+      plotL("rw", tc.retail, 1.7);
+    }
+
+    const cx = xOf(curIdx);
+    ctx.strokeStyle = tc.p3d; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, h - pad.b); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawStackedCost() {
+    const canvas = document.getElementById("costStackCanvas");
+    if (!canvas || activeTab !== "cost") return;
+    const { ctx, w, h } = setupCanvas(canvas);
+    const tc = themeColors();
+    const r = S[curIdx];
+    const pad = { l: 42, r: 14, t: 14, b: 26 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const actFactor = costFilter === "active" ? (100.0 / Math.max(r.wr + r.wf, 1.0)) : 1.0;
+    const vals = BINS.map((c, idx) => {
+      const vi = costFilter === "active" ? 0 : r.bi[idx];
+      const vr = r.br[idx] * actFactor;
+      const vf = r.bf[idx] * actFactor;
+      return { c, vi, vr, vf, tot: vi + vr + vf };
+    });
+
+    const maxTot = Math.max(6.0, ...vals.map((v) => v.tot)) * 1.12;
+    const xMin = 1.25, xMax = 15.25;
+    const xOf = (c) => pad.l + ((c - xMin) / (xMax - xMin)) * pw;
+    const yOf = (pct) => pad.t + (1 - pct / maxTot) * ph;
+
+    ctx.strokeStyle = tc.grid; ctx.fillStyle = tc.muted; ctx.font = "12px monospace";
+    const yStep = maxTot > 18 ? 5 : 3;
+    for (let yv = 0; yv <= maxTot; yv += yStep) {
+      const yy = yOf(yv);
+      ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+      ctx.fillText(`${yv}%`, 4, yy + 4);
+    }
+    for (let xv = 2; xv <= 14; xv += 2) {
+      ctx.fillText(`€${xv}`, xOf(xv) - 10, h - 7);
+    }
+
+    const xPx = xOf(r.px);
+    const xWall = xOf(Math.min(xMax, r.px * 1.12));
+    ctx.fillStyle = "rgba(239,68,68,0.09)";
+    ctx.fillRect(xPx, pad.t, Math.max(0, xWall - xPx), ph);
+
+    const bw = Math.max(3.5, (pw / vals.length) * 0.82);
+    vals.forEach((v, idx) => {
+      const xc = xOf(v.c) - bw / 2;
+      let yBase = pad.t + ph;
+      const drawSeg = (val, col) => {
+        if (val <= 0.002) return;
+        const sh = (val / maxTot) * ph;
+        ctx.fillStyle = col;
+        ctx.fillRect(xc, yBase - sh, bw, sh);
+        yBase -= sh;
+      };
+      drawSeg(v.vi, tc.inst);
+      drawSeg(v.vr, tc.retail);
+      drawSeg(v.vf, tc.fast);
+      if (idx === hoverBinIdx) {
+        ctx.strokeStyle = tc.pxLine; ctx.lineWidth = 1.3;
+        ctx.strokeRect(xc - 0.5, yBase, bw + 1, pad.t + ph - yBase);
+      }
+    });
+
+    ctx.strokeStyle = tc.pxLine; ctx.lineWidth = 1.6; ctx.setLineDash([5, 3]);
+    ctx.beginPath(); ctx.moveTo(xPx, pad.t); ctx.lineTo(xPx, pad.t + ph); ctx.stroke();
+    const xAct = xOf(r.mca);
+    ctx.strokeStyle = tc.act; ctx.lineWidth = 1.5; ctx.setLineDash([2, 2]);
+    ctx.beginPath(); ctx.moveTo(xAct, pad.t); ctx.lineTo(xAct, pad.t + ph); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const readout = document.getElementById("costHoverReadout");
+    if (hoverBinIdx >= 0 && hoverBinIdx < vals.length) {
+      const hv = vals[hoverBinIdx];
+      const lo = (hv.c - 0.25).toFixed(2), hi = (hv.c + 0.25).toFixed(2);
+      readout.textContent = lang === "zh"
+        ? `成本档 [€${lo}, €${hi}) | 合计 ${hv.tot.toFixed(2)}% — 机构: ${hv.vi.toFixed(2)}% · 散户: ${hv.vr.toFixed(2)}% · 快钱: ${hv.vf.toFixed(2)}%`
+        : `Bin [€${lo}, €${hi}) | Total ${hv.tot.toFixed(2)}% — Inst: ${hv.vi.toFixed(2)}% · Retail: ${hv.vr.toFixed(2)}% · Fast: ${hv.vf.toFixed(2)}%`;
+    } else {
+      readout.textContent = I18N[lang].hoverPrompt;
+    }
+  }
+
+  function drawHazardCurves() {
+    const canvas = document.getElementById("hazardCanvas");
+    if (!canvas || activeTab !== "hazard") return;
+    const { ctx, w, h } = setupCanvas(canvas);
+    const tc = themeColors();
+    const pad = { l: 42, r: 16, t: 14, b: 28 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const rMin = -0.55, rMax = 1.05, yMin = 0.4, yMax = 2.05;
+    const xOf = (rv) => pad.l + ((rv - rMin) / (rMax - rMin)) * pw;
+    const yOf = (fv) => pad.t + (1 - (fv - yMin) / (yMax - yMin)) * ph;
+
+    ctx.strokeStyle = tc.grid; ctx.fillStyle = tc.muted; ctx.font = "12px monospace";
+    for (let fv = 0.5; fv <= 2.0; fv += 0.5) {
+      const yy = yOf(fv);
+      ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+      ctx.fillText(`${fv.toFixed(1)}x`, 4, yy + 4);
+    }
+    [-50, -25, 0, 25, 50, 100].forEach((pct) => {
+      ctx.fillText(`${pct > 0 ? "+" : ""}${pct}%`, xOf(pct / 100) - 14, h - 7);
+    });
+
+    const x0 = xOf(0);
+    ctx.strokeStyle = tc.pxLine; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x0, pad.t); ctx.lineTo(x0, pad.t + ph); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const plotCurve = (fn, col, lw) => {
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+      for (let i = 0; i <= 200; i++) {
+        const rv = rMin + (i / 200) * (rMax - rMin);
+        const xx = xOf(rv), yy = yOf(fn(rv));
+        if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+    };
+    plotCurve((rv) => 1.0 + 0.25 * Math.tanh(Math.max(0, rv - 0.30) / 0.50), tc.inst, 2.0);
+    plotCurve((rv) => rv < 0 ? (0.55 + 0.25 * Math.exp(-Math.abs(rv) / 0.08)) : (1.45 + 0.45 * Math.exp(-rv / 0.12)), tc.retail, 2.3);
+    plotCurve((rv) => rv < 0 ? (1.0 + 0.90 * Math.tanh(Math.abs(rv) / 0.08)) : (0.80 + 0.35 * Math.tanh(rv / 0.25)), tc.fast, 2.0);
+  }
+
+  function renderAblationTable() {
+    const tbody = document.getElementById("ablationTbody");
+    const src = abRegime === "bull" ? AB.active_profitable_oos_gt50pct : AB.all_oos;
+    const keys = ["baseline_1_vol_illiq", "mhd_2d_uniform", "mhd_3d_age_only", "mhd_3d_disposition_only", "mhd_3d_full"];
+    const labels = I18N[lang].modelLabels;
+    tbody.innerHTML = keys.map((k) => {
+      const m = src[k];
+      const highlight = k === "mhd_3d_full" || k === "mhd_2d_uniform" ? "font-semibold text-[var(--foreground)]" : "text-[var(--muted-foreground)]";
+      return `<tr class="${highlight}">
+        <td class="py-1.5 px-2 font-sans">${labels[k]}</td>
+        <td class="py-1.5 px-2 text-right">${m.pr_auc.toFixed(3)}</td>
+        <td class="py-1.5 px-2 text-right">${m.roc_auc.toFixed(3)}</td>
+        <td class="py-1.5 px-2 text-right">${m.brier_score.toFixed(4)}</td>
+        <td class="py-1.5 px-2 text-right">${m.top20_lift.toFixed(2)}x</td>
+      </tr>`;
+    }).join("");
+    document.getElementById("ablationInsight").textContent = I18N[lang].abInsight;
+  }
+
+  function applyLanguage() {
+    const t = I18N[lang];
+    document.getElementById("mainTitle").textContent = t.mainTitle;
+    document.getElementById("subBanner").textContent = t.subBanner;
+    document.getElementById("lblOrigin").textContent = t.lblOrigin;
+    document.getElementById("scrubberLabel").textContent = t.scrubberLabel;
+    t.presets.forEach((txt, i) => { document.getElementById(`preset${i}`).textContent = txt; });
+    ["c1Title","c1Tag","c2Title","c2Tag","c3Title","c3Tag","c4Title","c4Tag","c5Title","c5Tag",
+     "leftTitle","leftHint","lgInst","lgAct","lgFast","subModeProb","subModeMicro",
+     "costSubTitle","fltAll","fltActive","hazardDesc","abTableTitle","regBull","regAll","thModel","thLift"
+    ].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && t[id]) el.textContent = t[id];
+    });
+    document.getElementById("hazardLegendNote").textContent = t.hazardNote;
+    document.getElementById("tabBtnCost").textContent = t.tabCost;
+    document.getElementById("tabBtnHazard").textContent = t.tabHazard;
+    document.getElementById("tabBtnAblation").textContent = t.tabAblation;
+    document.getElementById("riskChartTitle").textContent = subMode === "prob" ? t.riskTitleProb : t.riskTitleMicro;
+
+    const actCls = "px-2.5 py-1 rounded font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] transition";
+    const inactCls = "px-2.5 py-1 rounded font-medium text-[var(--muted-foreground)] transition";
+    document.getElementById("langZh").className = lang === "zh" ? actCls : inactCls;
+    document.getElementById("langEn").className = lang === "en" ? actCls : inactCls;
+  }
+
+  function renderAll() {
+    applyLanguage();
+    updateKPIs();
+    drawPriceTimeSeries();
+    drawRiskTimeSeries();
+    drawStackedCost();
+    drawHazardCurves();
+    renderAblationTable();
+  }
+
+  const slider = document.getElementById("dateSlider");
+  slider.max = String(S.length - 1);
+  slider.value = String(curIdx);
+  slider.addEventListener("input", () => { curIdx = Number(slider.value); renderAll(); });
+
+  document.querySelectorAll(".preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-preset");
+      let best = 0;
+      for (let i = 0; i < S.length; i++) { if (S[i].d <= target) best = i; }
+      curIdx = best;
+      slider.value = String(curIdx);
+      renderAll();
+    });
+  });
+
+  function bindScrubCanvas(canvasId) {
+    const c = document.getElementById(canvasId);
+    let dragging = false;
+    const pick = (ev) => {
+      const rect = c.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (ev.clientX - rect.left - 42) / Math.max(1, rect.width - 84)));
+      curIdx = Math.round(frac * (S.length - 1));
+      slider.value = String(curIdx);
+      renderAll();
+    };
+    c.addEventListener("mousedown", (e) => { dragging = true; pick(e); });
+    window.addEventListener("mousemove", (e) => { if (dragging) pick(e); });
+    window.addEventListener("mouseup", () => { dragging = false; });
+  }
+  bindScrubCanvas("tsPriceCanvas");
+  bindScrubCanvas("tsRiskCanvas");
+
+  const costCanvas = document.getElementById("costStackCanvas");
+  costCanvas.addEventListener("mousemove", (ev) => {
+    const rect = costCanvas.getBoundingClientRect();
+    const frac = (ev.clientX - rect.left - 42) / Math.max(1, rect.width - 56);
+    const cVal = 1.25 + frac * (15.25 - 1.25);
+    let best = -1, bestD = 99;
+    BINS.forEach((b, i) => {
+      const d = Math.abs(b - cVal);
+      if (d < 0.28 && d < bestD) { bestD = d; best = i; }
+    });
+    if (best !== hoverBinIdx) { hoverBinIdx = best; drawStackedCost(); }
+  });
+  costCanvas.addEventListener("mouseleave", () => { hoverBinIdx = -1; drawStackedCost(); });
+
+  document.getElementById("langZh").addEventListener("click", () => { lang = "zh"; renderAll(); });
+  document.getElementById("langEn").addEventListener("click", () => { lang = "en"; renderAll(); });
+
+  const setToggleStyle = (onEl, offEl) => {
+    onEl.className = "px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium";
+    offEl.className = "px-2 py-0.5 rounded text-[var(--muted-foreground)]";
+  };
+  document.getElementById("subModeProb").addEventListener("click", () => { subMode = "prob"; setToggleStyle(document.getElementById("subModeProb"), document.getElementById("subModeMicro")); renderAll(); });
+  document.getElementById("subModeMicro").addEventListener("click", () => { subMode = "micro"; setToggleStyle(document.getElementById("subModeMicro"), document.getElementById("subModeProb")); renderAll(); });
+  document.getElementById("fltAll").addEventListener("click", () => { costFilter = "all"; setToggleStyle(document.getElementById("fltAll"), document.getElementById("fltActive")); drawStackedCost(); });
+  document.getElementById("fltActive").addEventListener("click", () => { costFilter = "active"; setToggleStyle(document.getElementById("fltActive"), document.getElementById("fltAll")); drawStackedCost(); });
+  document.getElementById("regBull").addEventListener("click", () => { abRegime = "bull"; setToggleStyle(document.getElementById("regBull"), document.getElementById("regAll")); renderAblationTable(); });
+  document.getElementById("regAll").addEventListener("click", () => { abRegime = "all"; setToggleStyle(document.getElementById("regAll"), document.getElementById("regBull")); renderAblationTable(); });
+
+  const switchTab = (tab) => {
+    activeTab = tab;
+    ["cost", "hazard", "ablation"].forEach((k) => {
+      const btn = document.getElementById(k === "cost" ? "tabBtnCost" : k === "hazard" ? "tabBtnHazard" : "tabBtnAblation");
+      const pane = document.getElementById(k === "cost" ? "tabPaneCost" : k === "hazard" ? "tabPaneHazard" : "tabPaneAblation");
+      if (k === tab) {
+        btn.className = "px-2.5 py-1 rounded font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+        pane.classList.remove("hidden");
+      } else {
+        btn.className = "px-2.5 py-1 rounded font-medium text-[var(--muted-foreground)]";
+        pane.classList.add("hidden");
+      }
+    });
+    renderAll();
+  };
+  document.getElementById("tabBtnCost").addEventListener("click", () => switchTab("cost"));
+  document.getElementById("tabBtnHazard").addEventListener("click", () => switchTab("hazard"));
+  document.getElementById("tabBtnAblation").addEventListener("click", () => switchTab("ablation"));
+
+  window.addEventListener("resize", renderAll);
+  window.addEventListener("themechange", renderAll);
+  renderAll();
+})();
+</script>
+</body>
+</html>

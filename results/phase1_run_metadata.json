@@ -1,0 +1,144 @@
+{
+  "model_name": "MHD-TR",
+  "model_version": "0.1.0-phase1",
+  "random_seed": 42,
+  "executed_at_utc": "2026-11-30T16:57:05.791120+00:00",
+  "config": {
+    "model": {
+      "name": "MHD-TR",
+      "version": "0.1.0-phase1",
+      "random_seed": 42
+    },
+    "data": {
+      "primary_symbol": "NOKIA.HE",
+      "start_date": "2010-01-01",
+      "storage_timezone": "UTC",
+      "local_timezone": "Europe/Helsinki",
+      "market_close_local": "18:30",
+      "exclude_incomplete_intraday_bar": true,
+      "drop_exchange_holiday_phantom_bars": true
+    },
+    "holdings": {
+      "cost_grid": {
+        "min_eur": 1.0,
+        "max_eur": 13.0,
+        "step_eur": 0.02,
+        "auto_expand_margin": 0.1
+      },
+      "age_grid": {
+        "max_age_days": 1250,
+        "summary_buckets": [
+          {
+            "label": "<1M (0-20d)",
+            "min_days": 0,
+            "max_days": 20
+          },
+          {
+            "label": "1-6M (21-135d)",
+            "min_days": 21,
+            "max_days": 135
+          },
+          {
+            "label": "6M-2Y (136-500d)",
+            "min_days": 136,
+            "max_days": 500
+          },
+          {
+            "label": "2-4Y (501-935d)",
+            "min_days": 501,
+            "max_days": 935
+          },
+          {
+            "label": "4-5Y (936-1249d)",
+            "min_days": 936,
+            "max_days": 1249
+          },
+          {
+            "label": "5Y+ (1250d+)",
+            "min_days": 1250,
+            "max_days": 1250
+          }
+        ]
+      },
+      "turnover": {
+        "baseline_alpha": 1.0,
+        "baseline_price_distribution": "triangular",
+        "share_change_policy": "pro_rata"
+      },
+      "warmup": {
+        "unknown_inventory_threshold": 0.05
+      },
+      "sensitivity": {
+        "alphas": [
+          0.5,
+          0.75,
+          1.0,
+          1.25,
+          1.5
+        ],
+        "price_distributions": [
+          "triangular",
+          "uniform",
+          "close"
+        ]
+      }
+    }
+  },
+  "raw_data_sha256": {
+    "market_ohlcv": "dd286fdf920692ba8f251dfba9ede1ba19c3ec60ce7dea096c3f5f97b701fae8",
+    "share_structure": "3eb7f3b18dfc186fb5bdcd7454c2f483e3cef142b951a3ecf7ca5d8407d8f505"
+  },
+  "cleaning_summary": {
+    "cleaned_at_utc": "2026-11-30T16:56:24.907133+00:00",
+    "input_rows": 4252,
+    "output_rows": 4249,
+    "first_trade_date": "2010-01-04",
+    "last_trade_date": "2026-11-27",
+    "dropped_incomplete_intraday_dates": [
+      "2026-11-30"
+    ],
+    "dropped_exchange_holiday_phantom_dates": [
+      "2010-12-31",
+      "2012-12-31"
+    ],
+    "missing_or_corrupted_volume_count": 0,
+    "missing_or_invalid_price_count": 0,
+    "valid_zero_volume_halt_count": 0,
+    "dividend_events_count": 29,
+    "split_events_count": 0,
+    "coverage_mode": "partial_market_coverage_helsinki_only",
+    "processed_daily_parquet": "/home/antigravity/mhd_tr/data/processed/nokia_he_daily_clean.parquet",
+    "processed_shares_parquet": "/home/antigravity/mhd_tr/data/processed/nokia_share_events_clean.parquet"
+  },
+  "reconstruction_summary": {
+    "total_trading_days": 4249,
+    "date_range": [
+      "2010-01-04",
+      "2026-11-27"
+    ],
+    "first_warmup_complete_date_lt_5pct": "2011-09-08",
+    "max_conservation_rel_error": 6.827790121998935e-16,
+    "sensitivity_models_count": 15
+  },
+  "queried_snapshot": {
+    "trade_date": "2026-11-27",
+    "close_price_eur": 6.927999973297119,
+    "mean_cost_eur": 6.424298620813411,
+    "profit_share_ratio_known": 0.5984067196867195,
+    "cost_p05_eur": 3.2877806927048145,
+    "cost_p95_eur": 11.670227746761453,
+    "market_cap_eur": 38675795402.93026,
+    "known_total_cost_eur": 35863865160.792564,
+    "unknown_ratio": 8.812530442559946e-09,
+    "mean_age_days": 368.7746461038384,
+    "median_age_days": 253.0
+  },
+  "artifacts": {
+    "metrics_parquet": "/home/antigravity/mhd_tr/results/phase1_daily_holding_metrics.parquet",
+    "sensitivity_envelope_parquet": "/home/antigravity/mhd_tr/results/phase1_sensitivity_envelope.parquet",
+    "overview_png": "/home/antigravity/mhd_tr/results/output1_holding_state_overview.png",
+    "sensitivity_png": "/home/antigravity/mhd_tr/results/output1_sensitivity_diagnostics.png",
+    "joint_2d_png": "/home/antigravity/mhd_tr/results/output1_joint_2d_cost_age.png",
+    "dashboard_html": "/home/antigravity/mhd_tr/dashboard/output1_market_holding_state.html"
+  }
+}

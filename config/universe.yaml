@@ -1,0 +1,18 @@
+universe:
+  NOKIA.HE:
+    name: "Nokia Oyj"
+    isin: "FI0009000681"
+    primary_venue: "XHEL"
+    venue_description: "Nasdaq Helsinki"
+    currency: "EUR"
+    timezone: "Europe/Helsinki"
+    market_open_local: "10:00"
+    market_close_local: "18:30"
+    sec_cik: "0000924613"
+    adr_symbol: "NOK"
+    adr_ratio: 1.0
+    coverage_mode: "partial_market_coverage_helsinki_only"
+    notes: >
+      Phase 1 uses Nasdaq Helsinki (NOKIA.HE) volume and EUR prices only.
+      NYSE ADR (NOK) and European MTF/dark-pool volumes are excluded in Phase 1;
+      all Holding State outputs explicitly carry partial_market_coverage metadata.

@@ -1,0 +1,303 @@
+{
+  "generated_at_utc": "2026-11-30T18:55:41.054203+00:00",
+  "symbol": "NOKIA.HE",
+  "model_version": "0.3.0-phase3",
+  "archetype_priors": {
+    "inst": {
+      "steady_float_weight": 0.58,
+      "turnover_lambda": 0.18,
+      "age_tau_days": 250.0,
+      "age_gamma": 0.25
+    },
+    "retail": {
+      "steady_float_weight": 0.25,
+      "turnover_lambda": 1.0,
+      "age_tau_days": 90.0,
+      "age_gamma": 0.45,
+      "loss_floor": 0.55,
+      "breakeven_bump_loss": 0.25,
+      "gain_base": 1.45,
+      "breakeven_bump_gain": 0.45
+    },
+    "fast": {
+      "steady_float_weight": 0.17,
+      "turnover_lambda": 6.5,
+      "age_tau_days": 15.0,
+      "age_gamma": 0.15,
+      "stoploss_amp": 0.9
+    }
+  },
+  "landmark_structural_decomposition": {
+    "2012-07-18": {
+      "close_eur": 1.371000051498413,
+      "mean_cost_phase1_uniform_eur": 3.3647431442615505,
+      "mean_cost_all_3d_eur": 4.448950730834445,
+      "mean_cost_inst_eur": 5.199063068101587,
+      "mean_cost_active_eur": 3.993882202573157,
+      "mean_cost_retail_eur": 4.650148070192513,
+      "mean_cost_fast_eur": 1.6132665657049436,
+      "inst_share_known": 0.3775935556873913,
+      "retail_share_known": 0.4879052777095956,
+      "fast_share_known": 0.13450116660301314,
+      "profit_ratio_uniform": 0.007997669660956504,
+      "profit_ratio_active": 0.02152530396379834
+    },
+    "2016-01-08": {
+      "close_eur": 6.619999885559082,
+      "mean_cost_phase1_uniform_eur": 6.174427069674076,
+      "mean_cost_all_3d_eur": 5.647367933933613,
+      "mean_cost_inst_eur": 5.055907501559187,
+      "mean_cost_active_eur": 6.171109351580287,
+      "mean_cost_retail_eur": 6.039932171945916,
+      "mean_cost_fast_eur": 6.414692308670369,
+      "inst_share_known": 0.4696382252564993,
+      "retail_share_known": 0.3447193998505569,
+      "fast_share_known": 0.18564237489294386,
+      "profit_ratio_uniform": 0.689915146012752,
+      "profit_ratio_active": 0.6795439602837413
+    },
+    "2021-01-27": {
+      "close_eur": 4.400000095367432,
+      "mean_cost_phase1_uniform_eur": 3.8051136200958178,
+      "mean_cost_all_3d_eur": 4.625342137406169,
+      "mean_cost_inst_eur": 4.706605792196703,
+      "mean_cost_active_eur": 4.549556172564098,
+      "mean_cost_retail_eur": 4.838764414489845,
+      "mean_cost_fast_eur": 3.598149324973553,
+      "inst_share_known": 0.48256063923848386,
+      "retail_share_known": 0.39681554351666265,
+      "fast_share_known": 0.1206238172448536,
+      "profit_ratio_uniform": 0.7723796983495593,
+      "profit_ratio_active": 0.5306625636466143
+    },
+    "2024-06-27": {
+      "close_eur": 3.505000114440918,
+      "mean_cost_phase1_uniform_eur": 3.8822316518221704,
+      "mean_cost_all_3d_eur": 4.467214155161,
+      "mean_cost_inst_eur": 4.554404023751477,
+      "mean_cost_active_eur": 4.383648737669745,
+      "mean_cost_retail_eur": 4.666117110203474,
+      "mean_cost_fast_eur": 3.3754541665751794,
+      "inst_share_known": 0.48938700176612204,
+      "retail_share_known": 0.39886265836572593,
+      "fast_share_known": 0.11175033986815215,
+      "profit_ratio_uniform": 0.39839114483956084,
+      "profit_ratio_active": 0.30018468167096213
+    },
+    "2026-06-03": {
+      "close_eur": 14.6850004196167,
+      "mean_cost_phase1_uniform_eur": 5.311855746356177,
+      "mean_cost_all_3d_eur": 5.459051916632514,
+      "mean_cost_inst_eur": 4.708492059834894,
+      "mean_cost_active_eur": 6.181265884848947,
+      "mean_cost_retail_eur": 5.231669907961105,
+      "mean_cost_fast_eur": 8.509660443045306,
+      "inst_share_known": 0.4903767000405111,
+      "retail_share_known": 0.361991319271843,
+      "fast_share_known": 0.14763198068764588,
+      "profit_ratio_uniform": 0.99940132025342,
+      "profit_ratio_active": 0.9988233710765506
+    },
+    "2026-11-27": {
+      "close_eur": 6.927999973297119,
+      "mean_cost_phase1_uniform_eur": 6.424298620813411,
+      "mean_cost_all_3d_eur": 5.713561581093169,
+      "mean_cost_inst_eur": 4.945549296446158,
+      "mean_cost_active_eur": 6.467225162672575,
+      "mean_cost_retail_eur": 5.840437472329243,
+      "mean_cost_fast_eur": 8.096930952123419,
+      "inst_share_known": 0.4952852301248667,
+      "retail_share_known": 0.36451981353027546,
+      "fast_share_known": 0.14019495634485787,
+      "profit_ratio_uniform": 0.5984067196867195,
+      "profit_ratio_active": 0.5990257962770049
+    }
+  },
+  "latest_live_forecast": {
+    "trade_date": "2026-11-27",
+    "close_eur": 6.927999973297119,
+    "mean_cost_inst_eur": 4.945549296446158,
+    "mean_cost_active_eur": 6.467225162672575,
+    "mean_cost_fast_eur": 8.096930952123419,
+    "prob_mhd_3d_full": 0.23415229061070544,
+    "prob_mhd_3d_sens_band": [
+      0.23108098230210608,
+      0.23927486478324944
+    ],
+    "prob_mhd_2d_uniform": 0.2337999655016986,
+    "prob_baseline_1_vol_illiq": 0.261323231218921,
+    "q10_price_20d_eur": 6.013588111369227,
+    "q50_price_20d_eur": 7.22299964374001,
+    "q90_price_20d_eur": 8.090170535362649
+  },
+  "ablation_summary": {
+    "oos_date_range": [
+      "2018-01-02",
+      "2026-10-30"
+    ],
+    "latest_live_date": "2026-11-27",
+    "purge_gap_days": 20,
+    "all_oos": {
+      "baseline_1_vol_illiq": {
+        "n_obs": 2219,
+        "base_rate": 0.17665615141955837,
+        "roc_auc": 0.5040939199982127,
+        "pr_auc": 0.19491218251597783,
+        "brier_score": 0.1465169028720988,
+        "log_loss": 0.46936702913812317,
+        "ece_10bin": 0.04760552405896306,
+        "top20_event_rate": 0.24324324324324326,
+        "top20_lift": 1.3769305019305018
+      },
+      "mhd_2d_uniform": {
+        "n_obs": 2219,
+        "base_rate": 0.17665615141955837,
+        "roc_auc": 0.5035954447460429,
+        "pr_auc": 0.21272519094169504,
+        "brier_score": 0.14581580468871136,
+        "log_loss": 0.46783573233597064,
+        "ece_10bin": 0.0619553212833592,
+        "top20_event_rate": 0.25225225225225223,
+        "top20_lift": 1.4279279279279278
+      },
+      "mhd_3d_age_only": {
+        "n_obs": 2219,
+        "base_rate": 0.17665615141955837,
+        "roc_auc": 0.47265786445941266,
+        "pr_auc": 0.1873966419249973,
+        "brier_score": 0.14857928225761013,
+        "log_loss": 0.474751895068382,
+        "ece_10bin": 0.07937660682755676,
+        "top20_event_rate": 0.2545045045045045,
+        "top20_lift": 1.4406772844272844
+      },
+      "mhd_3d_disposition_only": {
+        "n_obs": 2219,
+        "base_rate": 0.17665615141955837,
+        "roc_auc": 0.48101465545167166,
+        "pr_auc": 0.1947350401982896,
+        "brier_score": 0.14693864791312278,
+        "log_loss": 0.47139033865954133,
+        "ece_10bin": 0.06370772579565556,
+        "top20_event_rate": 0.22522522522522523,
+        "top20_lift": 1.27493564993565
+      },
+      "mhd_3d_full": {
+        "n_obs": 2219,
+        "base_rate": 0.17665615141955837,
+        "roc_auc": 0.4726452978564168,
+        "pr_auc": 0.18796413329580816,
+        "brier_score": 0.14864034991715827,
+        "log_loss": 0.47491469467856257,
+        "ece_10bin": 0.07505764188434011,
+        "top20_event_rate": 0.25225225225225223,
+        "top20_lift": 1.4279279279279278
+      }
+    },
+    "active_profitable_oos_gt50pct": {
+      "baseline_1_vol_illiq": {
+        "n_obs": 706,
+        "base_rate": 0.23512747875354106,
+        "roc_auc": 0.657541276215975,
+        "pr_auc": 0.37746799048689006,
+        "brier_score": 0.1748600092269993,
+        "log_loss": 0.530713171870419,
+        "ece_10bin": 0.090024885662734,
+        "top20_event_rate": 0.5211267605633803,
+        "top20_lift": 2.2163583913117257
+      },
+      "mhd_2d_uniform": {
+        "n_obs": 706,
+        "base_rate": 0.23512747875354106,
+        "roc_auc": 0.6357541276215976,
+        "pr_auc": 0.44800972393863137,
+        "brier_score": 0.1693794439399585,
+        "log_loss": 0.5181037119648655,
+        "ece_10bin": 0.0730750102370093,
+        "top20_event_rate": 0.4295774647887324,
+        "top20_lift": 1.8269981333785847
+      },
+      "mhd_3d_age_only": {
+        "n_obs": 706,
+        "base_rate": 0.23512747875354106,
+        "roc_auc": 0.6184515841142347,
+        "pr_auc": 0.32191494931408776,
+        "brier_score": 0.17312192397513163,
+        "log_loss": 0.5268948637304759,
+        "ece_10bin": 0.0732845938144952,
+        "top20_event_rate": 0.4084507042253521,
+        "top20_lift": 1.7371457661632446
+      },
+      "mhd_3d_disposition_only": {
+        "n_obs": 706,
+        "base_rate": 0.23512747875354106,
+        "roc_auc": 0.6090584560464078,
+        "pr_auc": 0.3267382837761496,
+        "brier_score": 0.17310263417586402,
+        "log_loss": 0.5277636687785721,
+        "ece_10bin": 0.07958956634881599,
+        "top20_event_rate": 0.4225352112676056,
+        "top20_lift": 1.7970473443068047
+      },
+      "mhd_3d_full": {
+        "n_obs": 706,
+        "base_rate": 0.23512747875354106,
+        "roc_auc": 0.6233601070950469,
+        "pr_auc": 0.33989363115670657,
+        "brier_score": 0.17281952721933236,
+        "log_loss": 0.5262301111381257,
+        "ece_10bin": 0.06503339801624639,
+        "top20_event_rate": 0.3732394366197183,
+        "top20_lift": 1.5873918208043443
+      }
+    },
+    "quantile_cone_3d": {
+      "pinball_q10": 0.020004337040326354,
+      "pinball_q50": 0.040232043572725244,
+      "pinball_q90": 0.021408302989242626,
+      "empirical_below_q10": 0.09598918431726003,
+      "empirical_80pct_coverage": 0.8188373141054529
+    },
+    "bootstrap_3d_vs_2d_uniform_all": {
+      "auc_diff_obs": -0.030950146889626107,
+      "auc_diff_ci95_lo": -0.058603496417384056,
+      "auc_diff_ci95_hi": -0.00356379438746147,
+      "p_value_auc_one_sided": 0.988,
+      "brier_imp_obs": -0.002824545228446912,
+      "brier_imp_ci95_lo": -0.004850592245276053,
+      "brier_imp_ci95_hi": -0.0011060248391880953,
+      "p_value_brier_one_sided": 1.0
+    },
+    "bootstrap_3d_vs_baseline1_all": {
+      "auc_diff_obs": -0.031448622141795946,
+      "auc_diff_ci95_lo": -0.06866840229289801,
+      "auc_diff_ci95_hi": 0.007708645145393254,
+      "p_value_auc_one_sided": 0.928,
+      "brier_imp_obs": -0.0021234470450594845,
+      "brier_imp_ci95_lo": -0.005869156842724354,
+      "brier_imp_ci95_hi": 0.002030630042528096,
+      "p_value_brier_one_sided": 0.826
+    }
+  },
+  "latest_logistic_coefficients": {
+    "intercept": -1.4618834913080114,
+    "prior_precision": 25.0,
+    "ret_20d": -0.011598441975640968,
+    "rsi_centered": -0.06856366087748142,
+    "parkinson_vol_20d": 0.16651963443153145,
+    "abnormal_turnover_log": -0.0025560643080378537,
+    "amihud_illiq_20d_log": -0.0012345228728109815,
+    "active_cost_premium": 0.08007662708666864,
+    "active_underwater_depth": 0.07786032919251076,
+    "fast_profit_crowding": 0.019196321485579086,
+    "retail_breakeven_wall_12pct": 0.01969694408895683,
+    "active_vacuum_fragility": 0.03202374914921134,
+    "latent_sell_surge_20d": -0.01177294179273438,
+    "hetero_thermal_interaction": 0.11059314345848334
+  },
+  "artifacts": {
+    "daily_parquet": "/home/antigravity/mhd_tr/results/phase3_heterogeneous_daily.parquet",
+    "heterogeneous_holdings_png": "/home/antigravity/mhd_tr/results/output3_heterogeneous_holdings.png",
+    "ablation_comparison_png": "/home/antigravity/mhd_tr/results/output3_ablation_comparison.png"
+  }
+}

@@ -1,0 +1,96 @@
+model:
+  name: "MHD-TR"
+  version: "0.3.0-phase3"
+  random_seed: 42
+
+data:
+  primary_symbol: "NOKIA.HE"
+  start_date: "2010-01-01"
+  storage_timezone: "UTC"
+  local_timezone: "Europe/Helsinki"
+  market_close_local: "18:30"
+  exclude_incomplete_intraday_bar: true
+  drop_exchange_holiday_phantom_bars: true
+
+holdings:
+  cost_grid:
+    min_eur: 1.00
+    max_eur: 13.00
+    step_eur: 0.02
+    auto_expand_margin: 0.10
+  age_grid:
+    max_age_days: 1250  # 0..1249 exact trading days; index 1250 absorbs >=1250d (~5Y+)
+    summary_buckets:
+      - label: "<1M (0-20d)"
+        min_days: 0
+        max_days: 20
+      - label: "1-6M (21-135d)"
+        min_days: 21
+        max_days: 135
+      - label: "6M-2Y (136-500d)"
+        min_days: 136
+        max_days: 500
+      - label: "2-4Y (501-935d)"
+        min_days: 501
+        max_days: 935
+      - label: "4-5Y (936-1249d)"
+        min_days: 936
+        max_days: 1249
+      - label: "5Y+ (1250d+)"
+        min_days: 1250
+        max_days: 1250
+  turnover:
+    baseline_alpha: 1.0
+    baseline_price_distribution: "triangular"
+    share_change_policy: "pro_rata"  # Rescale existing known + unknown holdings to match N_t pre-trade
+  warmup:
+    unknown_inventory_threshold: 0.05
+  sensitivity:
+    alphas: [0.5, 0.75, 1.0, 1.25, 1.5]
+    price_distributions: ["triangular", "uniform", "close"]
+
+phase2:
+  horizon_days: 20
+  drawdown_threshold: 0.10
+  quantiles: [0.10, 0.50, 0.90]
+  min_feature_warmup_days: 500
+  walkforward:
+    oos_start_date: "2018-01-01"
+    retrain_step_days: 63
+    purge_gap_days: 20
+    l2_grid: [1.5, 4.0, 10.0, 25.0]
+    quantile_l1_alpha: 0.015
+    bootstrap_block_days: 25
+    bootstrap_samples: 1000
+
+phase3:
+  cost_grid:
+    min_eur: 1.00
+    max_eur: 13.00
+    step_eur: 0.05
+    auto_expand_margin: 0.10
+  archetypes:
+    inst:
+      steady_float_weight: 0.58
+      turnover_lambda: 0.18
+      age_tau_days: 250.0
+      age_gamma: 0.25
+    retail:
+      steady_float_weight: 0.25
+      turnover_lambda: 1.00
+      age_tau_days: 90.0
+      age_gamma: 0.45
+      loss_floor: 0.55
+      breakeven_bump_loss: 0.25
+      gain_base: 1.45
+      breakeven_bump_gain: 0.45
+    fast:
+      steady_float_weight: 0.17
+      turnover_lambda: 6.50
+      age_tau_days: 15.0
+      age_gamma: 0.15
+      stoploss_amp: 0.90
+  sensitivity:
+    disposition_scales: [0.6, 1.0, 1.4]
+
+

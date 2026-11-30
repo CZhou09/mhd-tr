@@ -1,0 +1,19 @@
+{
+  "manifest_version": "1.0",
+  "phase": "Phase 1 - Data & Holding Reconstruction",
+  "generated_at_utc": "2026-11-30T16:56:24.682853+00:00",
+  "datasets": {
+    "market_ohlcv": {
+      "dataset": "nokia_he_daily_raw",
+      "path": "/home/antigravity/mhd_tr/data/raw/nokia_he_daily_raw.parquet",
+      "reused_existing": true,
+      "sha256": "dd286fdf920692ba8f251dfba9ede1ba19c3ec60ce7dea096c3f5f97b701fae8"
+    },
+    "share_structure": {
+      "dataset": "nokia_share_structure_raw",
+      "path": "/home/antigravity/mhd_tr/data/raw/nokia_share_structure_raw.parquet",
+      "reused_existing": true,
+      "sha256": "3eb7f3b18dfc186fb5bdcd7454c2f483e3cef142b951a3ecf7ca5d8407d8f505"
+    }
+  }
+}
